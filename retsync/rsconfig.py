@@ -29,12 +29,8 @@ try:
 except ImportError:
     from configparser import ConfigParser as SafeConfigParser
 
-try:
-    import distutils.spawn
-    spawn_module = True
-except ImportError:
-    spawn_module = False
-
+import shutil
+spawn_module = True
 
 # global plugin settings
 PLUGIN_DIR = 'retsync'
@@ -185,7 +181,7 @@ PY_WIN_DEFAULTS = set(["C:\\Python27", "C:\\Python27-x64"])
 # default local/user paths Windows platforms
 PY_WIN_LOCAL_DEFAULTS = set()
 
-PY3_RELEASES = ["37", "38", "39", "310"]
+PY3_RELEASES = ["37", "38", "39", "310", "311", "312", "313", "314"]
 
 for py_rel in PY3_RELEASES:
     PY_WIN_DEFAULTS.add("C:\\Program Files\\Python%s" % py_rel)
@@ -202,7 +198,7 @@ PY_LINUX_DEFAULTS = ("/usr/bin")
 def get_python_interpreter():
     # when available, use spawn module to search through PATH
     if spawn_module:
-        interpreter = distutils.spawn.find_executable('python')
+        interpreter = shutil.which('python')
         if interpreter:
             # discard Universal Windows Platform (UWP) directory
             parts = os.path.split(interpreter)
@@ -221,7 +217,7 @@ def get_python_interpreter():
 
         # add paths from %LOCALAPPDATA%
         localpaths = tuple([os.path.expandvars(pp) for pp in PY_WIN_LOCAL_DEFAULTS])
-        PYTHON_PATHS = PYTHON_PATHS + localpaths
+        PYTHON_PATHS = tuple(PYTHON_PATHS) + localpaths
 
     elif sys.platform.startswith('linux') or sys.platform == 'darwin':
         PYTHON_BIN = 'python'
